@@ -193,3 +193,94 @@ function loadCachedMaster() {
 }
 
 module.exports = { syncAllNseMaster, loadCachedMaster, VERIFIED_NSE_SEED };
+
+          lotSize: Number(cols[iLot]) || 1
+        });
+      }
+    } else if (prov === 'zerodha') {
+      const res = await fetch(MASTER_URLS.zerodha);
+      if (!res.ok) throw new Error(`Kite master HTTP ${res.status}`);
+      const text = await res.text();
+      const lines = text.split(/\r?\n/);
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i]) continue;
+        const cols = parseCsvLine(lines[i]);
+        // instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange
+        if (cols[11] !== 'NSE' || cols[9] !== 'EQ') continue;
+        const sym = cols[2];
+        const isSme = sym.endsWith('-SM') || sym.endsWith('-ST');
+        if (isSme && !includeSme) continue;
+        instruments.push({
+          symbol: sym,
+          name: cols[3] || sym,
+          sector: isSme ? 'NSE SME' : 'NSE Equity',
+          segment: isSme ? 'SME' : 'MAINBOARD',
+          kiteToken: Number(cols[0]),
+          lotSize: Number(cols[8]) || 1
+        });
+      }
+    } else if (prov === 'angelone') {
+      const res = await fetch(MASTER_URLS.angelone);
+      if (!res.ok) throw new Error(`Angel One master HTTP ${res.status}`);
+      const json = await res.json();
+      for (const item of json) {
+        if (item.exch_seg !== 'NSE') continue;
+        const sym = String(item.symbol || '');
+        const isMain = sym.endsWith('-EQ');
+        const isSme = sym.endsWith('-SM') || sym.endsWith('-ST');
+        if (!isMain && !(includeSme && isSme)) continue;
+        instruments.push({
+          symbol: sym.replace(/-(EQ|SM|ST)$/, ''),
+          name: item.name || sym,
+          sector: isSme ? 'NSE SME' : 'NSE Equity',
+          segment: isSme ? 'SME' : 'MAINBOARD',
+          angelToken: String(item.token),
+          lotSize: Number(item.lotsize) || 1
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(`[MasterSync] Remote sync skipped/failed (${err.message}); using local cache or verified NSE seed.`);
+  }
+
+  // Merge verified seed metadata (sectors, 50D avg move, fundamentals) on top
+  const seedMap = new Map(VERIFIED_NSE_SEED.map(s => [s.symbol, s]));
+  const finalMap = new Map();
+
+  for (const s of VERIFIED_NSE_SEED) finalMap.set(s.symbol, { ...s });
+  for (const item of instruments) {
+    const existing = finalMap.get(item.symbol) || {};
+    finalMap.set(item.symbol, { ...item, ...existing, dhanSecurityId: item.dhanSecurityId || existing.dhanSecurityId, kiteToken: item.kiteToken || existing.kiteToken, angelToken: item.angelToken || existing.angelToken });
+  }
+
+  const list = Array.from(finalMap.values());
+  const payload = {
+    syncedAt: new Date().toISOString(),
+    provider: prov,
+    totalCount: list.length,
+    mainboardCount: list.filter(x => x.segment === 'MAINBOARD').length,
+    smeCount: list.filter(x => x.segment === 'SME').length,
+    instruments: list
+  };
+
+  fs.writeFileSync(MASTER_FILE, JSON.stringify(payload, null, 2));
+  console.log(`[MasterSync] Ready: ${payload.totalCount} NSE symbols (${payload.mainboardCount} Mainboard, ${payload.smeCount} SME)`);
+  return payload;
+}
+
+function loadCachedMaster() {
+  ensureDataDir();
+  if (fs.existsSync(MASTER_FILE)) {
+    try { return JSON.parse(fs.readFileSync(MASTER_FILE, 'utf8')); } catch (_) {}
+  }
+  return {
+    syncedAt: new Date().toISOString(),
+    provider: 'seed',
+    totalCount: VERIFIED_NSE_SEED.length,
+    mainboardCount: VERIFIED_NSE_SEED.length,
+    smeCount: 0,
+    instruments: VERIFIED_NSE_SEED
+  };
+}
+
+module.exports = { syncAllNseMaster, loadCachedMaster, VERIFIED_NSE_SEED };

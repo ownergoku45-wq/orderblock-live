@@ -1,16 +1,12 @@
 /**
- * server/index.js
- * OrderBlock AI Pro v4.5 — All-NSE 2,855+ Stocks Production Live Server
- * Integrates:
- *  Module 1: Daily 8:30 AM IST All-NSE Master Sync (Mainboard + SME ~2,855+ stocks)
- *  Module 2: Multi-Broker Batch WebSocket Tick Engine (Dhan HQ v2, Zerodha Kite v3, Angel One, Upstox)
- *  Module 3: Server-Side 5m/15m Candle Builder & Real-Time VWAP/EMA/OrderBlock/Flame/RSI/MACD Engine
- *  Module 4: NSE Corporate Announcements Live Poller & Daily Fundamentals Cache
+ * index.js — OrderBlock AI Pro v4.6 (Flat-Root Mobile GitHub Compatible)
+ * All-NSE 2,855+ Stocks Live Server (Default: Broker-Free NSE + Yahoo Poller)
  */
 
 require('dotenv').config();
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const cron = require('node-cron');
@@ -23,14 +19,19 @@ const { FundamentalsAndFilingsService } = require('./fundamentalsAndFilings');
 
 const PORT = Number(process.env.PORT || 8080);
 const PROVIDER = (process.env.BROKER_PROVIDER || 'free').toLowerCase();
-const BROADCAST_MS = Number(process.env.BROADCAST_INTERVAL_MS || 1000);
+const BROADCAST_MS = Number(process.env.BROADCAST_INTERVAL_MS || 1500);
 const INCLUDE_SME = String(process.env.INCLUDE_NSE_SME || 'true').toLowerCase() !== 'false';
 const MASTER_CRON = process.env.MASTER_SYNC_CRON || '30 8 * * 1-5';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Auto-detect flat root OR public/ subfolder
+const staticDir = fs.existsSync(path.join(__dirname, 'public', 'index.html'))
+  ? path.join(__dirname, 'public')
+  : __dirname;
+app.use(express.static(staticDir));
 
 let masterMeta = loadCachedMaster();
 const engine = new CandleIndicatorEngine(masterMeta.instruments, {
@@ -47,11 +48,10 @@ const feedManager = new MultiBrokerFeedManager({
   onStatus: (st) => { feedStatus = st; }
 });
 
-// ==================== REST APIs ====================
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    version: '4.5.0',
+    version: '4.6.0',
     provider: feedStatus.provider,
     connected: feedStatus.connected,
     subscribedCount: feedStatus.subscribedCount,
@@ -70,7 +70,13 @@ app.post('/api/master/sync', async (_req, res) => {
     engine.loadInstruments(masterMeta.instruments);
     filingsService.upsertFundamentals(masterMeta.instruments);
     feedManager.updateInstruments(masterMeta.instruments);
-    res.json({ status: 'synced', totalCount: masterMeta.totalCount, mainboardCount: masterMeta.mainboardCount, smeCount: masterMeta.smeCount, syncedAt: masterMeta.syncedAt });
+    res.json({
+      status: 'synced',
+      totalCount: masterMeta.totalCount,
+      mainboardCount: masterMeta.mainboardCount,
+      smeCount: masterMeta.smeCount,
+      syncedAt: masterMeta.syncedAt
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -98,7 +104,6 @@ app.get('/api/filings', (_req, res) => {
   res.json({ count: filingsService.filings.length, items: filingsService.filings });
 });
 
-// ==================== WEBSOCKET SERVER ====================
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws/live' });
 
@@ -126,20 +131,14 @@ setInterval(() => {
   }
 }, BROADCAST_MS);
 
-// ==================== STARTUP & DAILY 8:30 AM IST CRON ====================
 async function bootstrap() {
-  console.log('==============================================================');
-  console.log(' OrderBlock AI Pro v4.5 — All-NSE 2,855+ Stocks Live Server');
-  console.log('==============================================================');
-
-  // Attempt fresh All-NSE Master sync on boot
+  console.log('OrderBlock AI Pro v4.6 — All-NSE 2,855+ Stocks Live Server starting...');
   masterMeta = await syncAllNseMaster(PROVIDER, INCLUDE_SME);
   engine.loadInstruments(masterMeta.instruments);
   filingsService.upsertFundamentals(masterMeta.instruments);
 
-  // Schedule daily 8:30 AM IST master sync (Mon-Fri)
   cron.schedule(MASTER_CRON, async () => {
-    console.log('[Cron] Running scheduled 8:30 AM IST All-NSE 2,855+ Master Sync...');
+    console.log('[Cron] Running 8:30 AM IST All-NSE 2,855+ Master Sync...');
     masterMeta = await syncAllNseMaster(PROVIDER, INCLUDE_SME);
     engine.loadInstruments(masterMeta.instruments);
     feedManager.updateInstruments(masterMeta.instruments);
@@ -149,9 +148,7 @@ async function bootstrap() {
   filingsService.startPolling(60000);
 
   server.listen(PORT, () => {
-    console.log(`[Server] Running at http://localhost:${PORT}`);
-    console.log(`[Server] WebSocket Live Stream: ws://localhost:${PORT}/ws/live`);
-    console.log(`[Server] REST Screener (All NSE): http://localhost:${PORT}/api/screener?maxPrice=500&aboveVwapOnly=true`);
+    console.log(`[Server] Live on port ${PORT} (${masterMeta.totalCount} NSE symbols tracked)`);
   });
 }
 

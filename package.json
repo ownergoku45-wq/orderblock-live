@@ -1,0 +1,20 @@
+{
+  "name": "orderblock-ai-pro-nse-2855",
+  "version": "4.5.0",
+  "description": "All-NSE 2,855+ Stocks Live Engine (Dhan HQ v2, Zerodha Kite v3, Angel One SmartAPI, Upstox v2) with Daily 8:30 AM Master Sync, 5m/15m Server-Side Candles, Order Block/VWAP/Flame Indicators & NSE Filings",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3",
+    "ws": "^8.17.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

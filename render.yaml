@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: orderblock-ai-pro-nse-2855
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: BROKER_PROVIDER
+        value: free
+      - key: INCLUDE_NSE_SME
+        value: "true"
+      - key: BROADCAST_INTERVAL_MS
+        value: "1500"
+      - key: MASTER_SYNC_CRON
+        value: "30 8 * * 1-5"

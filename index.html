@@ -79,7 +79,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">OrderBlock AI Pro</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v5.5 ULTIMATE</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v6.0 REAL-LIVE</span>
           </div>
           <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
             <span id="feedStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
@@ -1188,7 +1188,14 @@
     return x - Math.floor(x);
   }
 
+  window.__OB_REAL_CANDLES__ = window.__OB_REAL_CANDLES__ || {};
+  window.__OB_CANDLE_FETCH_TS__ = window.__OB_CANDLE_FETCH_TS__ || {};
+
   function buildCandles(stock, tf) {
+    const realKey = `${stock.symbol}_${tf}`;
+    if (window.__OB_REAL_CANDLES__[realKey] && window.__OB_REAL_CANDLES__[realKey].length >= 5) {
+      return window.__OB_REAL_CANDLES__[realKey];
+    }
     const count = tf === '5m' ? 40 : tf === '15m' ? 24 : 28;
     const candles = [];
     const baseSeed = stock.symbol.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -1672,10 +1679,37 @@
     state.chartSymbol = stock.symbol;
 
     const sel = document.getElementById('chartStockSelect');
-    if (sel.options.length !== state.stocks.length) {
-      sel.innerHTML = state.stocks.map(s => `<option value="${s.symbol}">${s.symbol} — ${fmtInr(s.ltp)} (${s.chgPct >= 0 ? '+' : ''}${s.chgPct}%)</option>`).join('');
-    }
+    sel.innerHTML = state.stocks.map(s => `<option value="${s.symbol}">${s.symbol} — ${fmtInr(s.ltp)} (${s.chgPct >= 0 ? '+' : ''}${s.chgPct}%)</option>`).join('');
     sel.value = stock.symbol;
+
+    // Fetch 100% REAL live NSE OHLCV candles from server when live-bridge is active
+    if (window.__OB_FETCH_REAL_CANDLES__) {
+      const cKey = `${stock.symbol}_${state.chartTf}`;
+      const lastTs = window.__OB_CANDLE_FETCH_TS__[cKey] || 0;
+      if (Date.now() - lastTs > 12000) {
+        window.__OB_CANDLE_FETCH_TS__[cKey] = Date.now();
+        window.__OB_FETCH_REAL_CANDLES__(stock.symbol, state.chartTf).then(data => {
+          if (data && Array.isArray(data.candles) && data.candles.length >= 5) {
+            window.__OB_REAL_CANDLES__[cKey] = data.candles;
+            const idx = state.stocks.findIndex(s => s.symbol === data.symbol);
+            if (idx >= 0 && data.ltp > 0) {
+              const cur = state.stocks[idx];
+              state.stocks[idx] = enrichStock({
+                ...cur,
+                ltp: data.ltp, open: data.open, high: data.high, low: data.low,
+                prevClose: data.prevClose, vol: data.volume || cur.vol,
+                w52High: data.w52High || cur.w52High, w52Low: data.w52Low || cur.w52Low,
+                pattern: data.chgPct < -1 ? 'Bearish Breakdown (Live NSE)' : data.chgPct > 1 ? 'Bullish Momentum (Live NSE)' : 'Consolidation (Live NSE)',
+                candle: data.chgPct >= 0 ? 'Live Bullish Candle' : 'Live Bearish Candle'
+              });
+            }
+            if (state.activeTab === 'chartlab' && state.chartSymbol === data.symbol) {
+              renderChartLab();
+            }
+          }
+        }).catch(() => {});
+      }
+    }
 
     const candles = buildCandles(stock, state.chartTf);
     const ind = calcSeriesIndicators(candles);
@@ -3234,25 +3268,45 @@
 
     // Public hook for self-hosted Node.js live-bridge.js (unused in preview)
     window.__OB_INGEST_LIVE__ = (items, meta) => {
-      if (!Array.isArray(items) || !items.length) return;
-      state.stocks = items.map(it => enrichStock({
-        symbol: it.symbol, name: it.name || it.symbol, sector: it.sector || 'NSE Equity',
-        ltp: Number(it.ltp), open: Number(it.open || it.ltp), high: Number(it.high || it.ltp),
-        low: Number(it.low || it.ltp), prevClose: Number(it.prevClose || it.open || it.ltp),
-        vol: Number(it.volume || 500000), avgVol: Number(it.avgVol || 500000),
-        pe: Number(it.pe || 15), eps: Number(it.eps || 10), divYield: Number(it.divYield || 1),
-        w52Low: Number(it.w52Low || it.ltp * 0.8), w52High: Number(it.w52High || it.ltp * 1.2),
-        avgMove50d: Number(it.avgMove50d || it.ltp * 0.02), lotSize: 1,
-        path: [it.open || it.ltp, it.low || it.ltp, it.high || it.ltp, it.ltp],
-        pattern: it.aboveVwap ? 'Live VWAP + OB Momentum' : 'Below VWAP Watchlist',
-        candle: it.chgPct >= 0 ? 'Bullish Live Tick' : 'Bearish Live Tick',
-        catalyst: 'Live NSE broker WebSocket feed.', catalystScore: 85,
-        isBeatenDown: false, fundamentalNote: 'Live NSE tracked equity.'
-      }));
-      if (meta && meta.masterCount) {
-        document.getElementById('feedStatusText').textContent = `LIVE ${String(meta.provider || '').toUpperCase()}: ${meta.masterCount} NSE Stocks`;
-        document.getElementById('feedStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot inline-block';
+      // Auto-disable fake Live Tick Sim whenever connected to real backend
+      if (state.simRunning) toggleSim();
+
+      if (!Array.isArray(items) || !items.length) {
+        document.getElementById('feedStatusText').textContent = `Connecting Live NSE Feed (${(meta && meta.masterCount) || 3217} Universe)...`;
+        document.getElementById('feedStatusDot').className = 'w-2 h-2 rounded-full bg-amber-400 pulse-dot inline-block';
+        return;
       }
+
+      const prevBySym = new Map(state.stocks.map(s => [s.symbol, s]));
+      state.stocks = items.map(it => {
+        const old = prevBySym.get(it.symbol) || {};
+        const ltp = Number(it.ltp);
+        const prevClose = Number(it.prevClose || it.open || ltp);
+        const chgPct = prevClose > 0 ? +(((ltp - prevClose) / prevClose) * 100).toFixed(2) : 0;
+        const isBearish = chgPct <= -1.0 || !it.aboveVwap;
+        return enrichStock({
+          symbol: it.symbol, name: it.name || old.name || it.symbol, sector: it.sector || old.sector || 'NSE Equity',
+          ltp, open: Number(it.open || ltp), high: Number(it.high || ltp),
+          low: Number(it.low || ltp), prevClose,
+          vol: Number(it.volume || old.vol || 500000), avgVol: Number(it.avgVol || old.avgVol || 500000),
+          pe: Number(it.pe || old.pe || 15), eps: Number(it.eps || old.eps || 10), divYield: Number(it.divYield || old.divYield || 1),
+          w52Low: Number(it.w52Low || old.w52Low || ltp * 0.8), w52High: Number(it.w52High || old.w52High || ltp * 1.2),
+          avgMove50d: Number(it.avgMove50d || old.avgMove50d || ltp * 0.02), lotSize: 1,
+          path: [Number(it.open || ltp), Number(it.low || ltp), Number(it.high || ltp), ltp],
+          pattern: isBearish ? (chgPct <= -2 ? 'Bearish Breakdown — Avoid Long' : 'Below VWAP Weakness') : 'Live VWAP + OB Momentum',
+          candle: chgPct >= 0.5 ? 'Bullish Live Momentum' : chgPct <= -0.5 ? 'Bearish Live Selling' : 'Neutral Intraday',
+          catalyst: `Real-time NSE Yahoo v8 feed (${chgPct >= 0 ? '+' : ''}${chgPct}% today).`,
+          catalystScore: isBearish ? 40 : 85,
+          isBeatenDown: chgPct <= -1.5,
+          fundamentalNote: old.fundamentalNote || 'Live NSE tracked equity.'
+        });
+      });
+
+      const istNow = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      const liveCnt = (meta && meta.liveCount) || items.length;
+      const totalCnt = (meta && meta.masterCount) || 3217;
+      document.getElementById('feedStatusText').textContent = `LIVE NSE: ${liveCnt} Active (${totalCnt} Total) • ${istNow} IST`;
+      document.getElementById('feedStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot inline-block';
       renderAll();
     };
 

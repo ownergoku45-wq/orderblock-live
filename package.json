@@ -1,6 +1,6 @@
 {
   "name": "orderblock-ai-pro-nse-2855",
-  "version": "6.0.0",
+  "version": "6.5.0",
   "description": "OrderBlock AI Pro v5.5 ULTIMATE - All-NSE 2,855+ Stocks Live Terminal, Genuine Bar-by-Bar Backtester, FII/DII & Option Chain Engine",
   "main": "index.js",
   "scripts": {

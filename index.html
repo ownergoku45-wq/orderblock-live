@@ -79,11 +79,11 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">OrderBlock AI Pro</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v6.0 REAL-LIVE</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v6.5 PRO</span>
           </div>
           <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
             <span id="feedStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <span id="feedStatusText">Verified NSE Close: 18 Dec 2026 (15:39 IST)</span>
+            <span id="feedStatusText">Snapshot as of 18 Dec 2026 EOD</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@
         </button>
         <button id="btnResetNse" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 flex items-center gap-1.5 transition" title="Snap all prices back to exact 18 Dec 2026 NSE close">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Exact NSE</span>
+          <span class="hidden sm:inline">Reset Data</span>
         </button>
         <button id="btnOpenSyncModal" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5 shadow-md shadow-sky-500/20 transition">
           <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
@@ -195,7 +195,7 @@
         <div class="glass-card rounded-xl p-3 col-span-2 lg:col-span-1">
           <div class="text-[11px] text-slate-400 font-medium">NSE Data Accuracy</div>
           <div class="text-base font-extrabold text-white mt-0.5 flex items-center gap-1.5">
-            <span class="text-emerald-400">100%</span> Verified
+            <span id="kpiDataModeBadge" class="text-amber-300">Snapshot: 18 Dec</span>
           </div>
           <div class="text-[11px] text-slate-400 mt-0.5">21 F&amp;O quotes • 18 Dec 2026</div>
         </div>
@@ -280,7 +280,7 @@
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-xs text-left">
-              <thead class="text-[11px] text-slate-400 border-b border-slate-800">
+              <thead id="ocTableHead" class="text-[11px] text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="py-2 pr-2">Stock</th>
                   <th class="py-2 px-2 text-right">LTP (₹)</th>
@@ -305,7 +305,7 @@
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-xs text-left">
-              <thead class="text-[11px] text-slate-400 border-b border-slate-800">
+              <thead id="ocTableHead" class="text-[11px] text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="py-2 pr-2">Stock</th>
                   <th class="py-2 px-2 text-right">LTP (₹)</th>
@@ -442,7 +442,7 @@
           </h3>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-xs text-left">
-              <thead class="text-[11px] text-slate-400 border-b border-slate-800">
+              <thead id="ocTableHead" class="text-[11px] text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="py-2 pr-2">Rank / Stock</th>
                   <th class="py-2 px-2 text-right">LTP (₹)</th>
@@ -476,7 +476,7 @@
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
               <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400"></i>
-              100% Genuine Bar-by-Bar Historical Candle Backtester (Zero Fake Coin-Flips)
+              Bar-by-Bar Historical Candle Backtester (Real Yahoo NSE OHLCV)
             </h2>
             <p class="text-[11px] text-slate-400">Strict no-lookahead next-bar entry, conservative SL-first hit check, Trailing SL, and exact Indian NSE Brokerage + STT (0.025%) + GST (18%).</p>
           </div>
@@ -544,7 +544,7 @@
       <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2">Genuine Net Equity Curve (After Exact NSE Brokerage, STT &amp; GST)</h3>
+          <h3 class="text-sm font-bold text-white mb-2">Net Equity Curve (After Estimated NSE Brokerage, STT &amp; GST)</h3>
           <div class="relative h-64">
             <canvas id="btEquityChart"></canvas>
           </div>
@@ -657,7 +657,7 @@
 
           <div class="overflow-x-auto scrollbar-thin flex-1">
             <table class="w-full text-xs text-left">
-              <thead class="text-[11px] text-slate-400 border-b border-slate-800">
+              <thead id="ocTableHead" class="text-[11px] text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="py-2 pr-2">Stock / Date</th>
                   <th class="py-2 px-2 text-right">Entry / SL / Tgt</th>
@@ -727,7 +727,7 @@
         <h3 class="text-sm font-bold text-white mb-2.5">ATM Strike-by-Strike Call vs Put Open Interest (OI)</h3>
         <div class="overflow-x-auto scrollbar-thin">
           <table class="w-full text-xs text-center mono">
-            <thead class="text-[11px] text-slate-400 border-b border-slate-800">
+            <thead id="ocTableHead" class="text-[11px] text-slate-400 border-b border-slate-800">
               <tr>
                 <th class="py-2 px-2 text-rose-300">CALL OI</th>
                 <th class="py-2 px-2 text-rose-300">CHG OI</th>
@@ -877,7 +877,7 @@
             <option value="zerodha">Zerodha Kite Connect v3 (9,000 Stocks / 3 Sockets)</option>
             <option value="angelone">Angel One SmartAPI (Free with Demat)</option>
             <option value="upstox">Upstox v2 MarketDataFeed (Free with Demat)</option>
-            <option value="sim">Built-in Verified NSE Snapshot Fallback</option>
+            <option value="sim">Built-in 18 Dec 2026 EOD Snapshot</option>
           </select>
         </div>
         <div>
@@ -902,7 +902,7 @@
 
   <!-- FOOTER DISCLAIMER -->
   <footer class="border-t border-slate-800/80 py-3 px-4 text-center text-[11px] text-slate-500">
-    OrderBlock AI Pro v5.5 • Grounded in Verified NSE 18 Dec 2026 Market Quotes • Educational &amp; Technical Research Tool Only (Not SEBI-registered investment advice; always verify live broker quotes &amp; enforce strict Stop-Loss).
+    OrderBlock AI Pro v6.5 • Live Equity Quotes via Yahoo Finance NSE (~15s poll) when hosted; Fallback Snapshot: 18 Dec 2026 EOD • Option Chain uses Live NSE OI when reachable, else Black-Scholes-Merton Theoretical Pricing on Live Spot &amp; India VIX • Educational &amp; Technical Research Tool Only (Not SEBI-registered investment advice).
   </footer>
 
 <script>
@@ -1396,10 +1396,10 @@
     state.nifty = 25728.55;
     state.bankNifty = 63697.20;
     if (state.simRunning) toggleSim();
-    document.getElementById('feedStatusText').textContent = 'Verified NSE Close: 18 Dec 2026 (15:39 IST)';
+    document.getElementById('feedStatusText').textContent = 'Snapshot as of 18 Dec 2026 EOD';
     document.getElementById('feedStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
     renderAll();
-    showToast('All 20 NSE stock prices snapped to exact verified 18 Dec 2026 close.', 'success');
+    showToast('Prices reset to 18 Dec 2026 EOD snapshot.', 'success');
   }
 
   // =========================================================================
@@ -2688,7 +2688,10 @@
   // =========================================================================
   function getFallbackFiiDii() {
     return {
-      date: '18 Dec 2026', source: 'VERIFIED_18DEC_SNAPSHOT',
+      date: '18 Dec 2026 (EOD Snapshot)',
+      source: 'STATIC_SNAPSHOT_18DEC2026',
+      isLive: false,
+      note: 'Cached NSE EOD snapshot. Live NSE FII/DII requires an Indian IP or connected broker API.',
       fii: { buy: 14820.4, sell: 13190.8, net: 1629.6 },
       dii: { buy: 12945.2, sell: 10810.5, net: 2134.7 },
       history5d: [
@@ -2701,31 +2704,61 @@
     };
   }
 
+  function normCdfLocal(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x) / Math.SQRT2;
+    const t = 1.0 / (1.0 + 0.3275911 * ax);
+    const poly = (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
+    const erf = 1.0 - poly * Math.exp(-ax * ax);
+    return 0.5 * (1.0 + sign * erf);
+  }
+
+  function bsmPriceLocal(S, K, T, r, sigma) {
+    const safeT = Math.max(T, 1 / 365);
+    const safeSig = Math.max(sigma, 0.06);
+    const sqrtT = Math.sqrt(safeT);
+    const d1 = (Math.log(S / K) + (r + 0.5 * safeSig * safeSig) * safeT) / (safeSig * sqrtT);
+    const d2 = d1 - safeSig * sqrtT;
+    const disc = Math.exp(-r * safeT);
+    const nd1 = normCdfLocal(d1);
+    const nd2 = normCdfLocal(d2);
+    return {
+      ceLtp: +Math.max(0.05, S * nd1 - K * disc * nd2).toFixed(2),
+      peLtp: +Math.max(0.05, K * disc * normCdfLocal(-d2) - S * normCdfLocal(-d1)).toFixed(2),
+      ceDelta: +nd1.toFixed(3),
+      peDelta: +(nd1 - 1).toFixed(3)
+    };
+  }
+
   function getFallbackOptionChain(sym) {
-    const spots = { NIFTY: 25728.55, BANKNIFTY: 63697.20, BANKBARODA: 303.00, SBIN: 1112.00, PNB: 148.70, CANBK: 129.55, SAIL: 157.17 };
+    const spots = { NIFTY: 25728.55, BANKNIFTY: 63697.20, BANKBARODA: 292.55, SBIN: 1112.00, PNB: 148.70, CANBK: 129.55, SAIL: 157.17 };
     const steps = { NIFTY: 100, BANKNIFTY: 200, BANKBARODA: 5, SBIN: 20, PNB: 2.5, CANBK: 2.5, SAIL: 2.5 };
-    const spot = spots[sym] || 300;
-    const step = steps[sym] || 5;
+    const liveMatch = state.stocks.find(s => s.symbol === sym);
+    const spot = (liveMatch && liveMatch.ltp > 0) ? liveMatch.ltp : (spots[sym] || 300);
+    const step = steps[sym] || (spot > 1000 ? 20 : spot > 300 ? 10 : 5);
     const atm = Math.round(spot / step) * step;
+    const baseIvPct = sym === 'NIFTY' ? 14.2 : sym === 'BANKNIFTY' ? 16.8 : 28.5;
+    const baseSigma = baseIvPct / 100;
+    const dte = 4, T = dte / 365, r = 0.0675;
     const strikes = [];
-    let totalCeOi = 0, totalPeOi = 0;
     for (let k = -4; k <= 4; k++) {
       const strike = +(atm + k * step).toFixed(2);
-      const ceOi = Math.round((k >= 0 ? 480000 - Math.abs(k - 2) * 75000 : 140000) * (1 + (k === 2 ? 0.45 : 0)));
-      const peOi = Math.round((k <= 0 ? 590000 - Math.abs(k + 1) * 70000 : 160000) * (1 + (k === -1 ? 0.5 : 0)));
-      totalCeOi += ceOi; totalPeOi += peOi;
+      const m = (spot - strike) / spot;
+      const ceSig = Math.max(0.08, baseSigma + 0.12 * m + 0.85 * m * m);
+      const peSig = Math.max(0.08, baseSigma + 0.18 * m + 0.95 * m * m);
+      const ce = bsmPriceLocal(spot, strike, T, r, ceSig);
+      const pe = bsmPriceLocal(spot, strike, T, r, peSig);
       strikes.push({
-        strike, ceOi, ceChgOi: Math.round(ceOi * (k > 0 ? 0.14 : -0.09)),
-        ceLtp: +Math.max(1.2, (spot - strike) + step * 0.9).toFixed(2),
-        peOi, peChgOi: Math.round(peOi * (k <= 0 ? 0.19 : -0.06)),
-        peLtp: +Math.max(1.2, (strike - spot) + step * 0.85).toFixed(2)
+        strike, ceOi: null, ceChgOi: null, ceLtp: ce.ceLtp, ceIv: +(ceSig * 100).toFixed(1), ceDelta: ce.ceDelta,
+        peOi: null, peChgOi: null, peLtp: pe.peLtp, peIv: +(peSig * 100).toFixed(1), peDelta: pe.peDelta
       });
     }
+    const atmRow = strikes[4];
     return {
-      symbol: sym, source: 'VERIFIED_18DEC_SNAPSHOT', spot,
-      pcr: +(totalPeOi / Math.max(1, totalCeOi)).toFixed(2),
-      maxCallWall: +(atm + 2 * step).toFixed(2), maxPutWall: +(atm - step).toFixed(2), maxPain: atm,
-      totalCeOi, totalPeOi, strikes
+      symbol: sym, source: 'BSM_THEORETICAL_SNAPSHOT', isModelEstimated: true,
+      note: 'Black-Scholes-Merton theoretical option pricing & Greeks. Connect a Broker API for live Exchange OI/PCR.',
+      spot, atm, atmIvPct: baseIvPct, daysToExpiry: dte, atmStraddle: +(atmRow.ceLtp + atmRow.peLtp).toFixed(2),
+      pcr: null, maxCallWall: null, maxPutWall: null, maxPain: null, strikes
     };
   }
 
@@ -2742,7 +2775,8 @@
     }
 
     const totalNet = +(fii.fii.net + fii.dii.net).toFixed(1);
-    document.getElementById('fiiDateSub').textContent = `Session: ${fii.date} • Source: ${fii.source}`;
+    const fiiTag = fii.isLive ? 'Live NSE API' : 'Snapshot as of 18 Dec 2026 EOD (Live NSE blocked on cloud IP)';
+    document.getElementById('fiiDateSub').textContent = `Session: ${fii.date} • ${fiiTag}`;
     const biasEl = document.getElementById('fiiBiasBadge');
     biasEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${totalNet >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
     biasEl.textContent = totalNet >= 0 ? `NET BULLISH (+₹${totalNet} Cr)` : `NET BEARISH (₹${totalNet} Cr)`;
@@ -2778,25 +2812,63 @@
       }
     });
 
-    // Option Chain KPIs & OI Chart
-    document.getElementById('ocSourceSub').textContent = `${oc.symbol} Spot: ${fmtInr(oc.spot)} • Source: ${oc.source}`;
-    document.getElementById('ocKpiGrid').innerHTML = `
-      <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">PCR (Put/Call)</div><div class="text-sm font-extrabold ${oc.pcr >= 1.0 ? 'text-emerald-400' : 'text-rose-400'}">${oc.pcr}</div></div>
-      <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Max Pain</div><div class="text-sm font-extrabold text-amber-300">${oc.maxPain}</div></div>
-      <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Call Wall (Res)</div><div class="text-sm font-extrabold text-rose-400">${oc.maxCallWall}</div></div>
-      <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Put Wall (Sup)</div><div class="text-sm font-extrabold text-emerald-400">${oc.maxPutWall}</div></div>
-    `;
+    // Option Chain: Honest Dual-Mode (Live NSE Exchange OI vs Black-Scholes-Merton Theoretical Model)
+    const isBsm = Boolean(oc.isModelEstimated);
+    document.getElementById('ocSourceSub').innerHTML = isBsm
+      ? `${oc.symbol} Spot: <span class="text-white font-bold">${fmtInr(oc.spot)}</span> • <span class="text-amber-300 font-semibold">BSM Theoretical Model (${oc.source === 'BSM_THEORETICAL_ON_LIVE_SPOT' ? 'Live Spot + VIX' : 'Snapshot'}) — Exchange OI requires Broker API</span>`
+      : `${oc.symbol} Spot: <span class="text-white font-bold">${fmtInr(oc.spot)}</span> • <span class="text-emerald-400 font-semibold">Live NSE Exchange Option Chain</span>`;
+
+    if (isBsm) {
+      document.getElementById('ocKpiGrid').innerHTML = `
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">ATM IV (BSM)</div><div class="text-sm font-extrabold text-sky-400">${oc.atmIvPct || 14.2}%</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Days to Expiry</div><div class="text-sm font-extrabold text-amber-300">${oc.daysToExpiry || 4}d</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">ATM Straddle</div><div class="text-sm font-extrabold text-emerald-400">₹${oc.atmStraddle || '--'}</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-amber-500/30"><div class="text-[10px] text-amber-300">Exchange OI / PCR</div><div class="text-xs font-bold text-slate-300 mt-0.5">Broker API Req.</div></div>
+      `;
+      document.getElementById('ocTableHead').innerHTML = `
+        <tr>
+          <th class="py-2 px-2 text-rose-300">CALL Δ</th>
+          <th class="py-2 px-2 text-rose-300">CALL IV%</th>
+          <th class="py-2 px-2 text-rose-300">BSM CALL ₹</th>
+          <th class="py-2 px-3 bg-slate-900 text-amber-300">STRIKE</th>
+          <th class="py-2 px-2 text-emerald-300">BSM PUT ₹</th>
+          <th class="py-2 px-2 text-emerald-300">PUT IV%</th>
+          <th class="py-2 px-2 text-emerald-300">PUT Δ</th>
+        </tr>`;
+    } else {
+      document.getElementById('ocKpiGrid').innerHTML = `
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">PCR (Put/Call)</div><div class="text-sm font-extrabold ${oc.pcr >= 1.0 ? 'text-emerald-400' : 'text-rose-400'}">${oc.pcr}</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Max Pain</div><div class="text-sm font-extrabold text-amber-300">${oc.maxPain}</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Call Wall (Res)</div><div class="text-sm font-extrabold text-rose-400">${oc.maxCallWall}</div></div>
+        <div class="rounded-xl bg-slate-950 p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Put Wall (Sup)</div><div class="text-sm font-extrabold text-emerald-400">${oc.maxPutWall}</div></div>
+      `;
+      document.getElementById('ocTableHead').innerHTML = `
+        <tr>
+          <th class="py-2 px-2 text-rose-300">CALL OI</th>
+          <th class="py-2 px-2 text-rose-300">CHG OI</th>
+          <th class="py-2 px-2 text-rose-300">CALL LTP</th>
+          <th class="py-2 px-3 bg-slate-900 text-amber-300">STRIKE</th>
+          <th class="py-2 px-2 text-emerald-300">PUT LTP</th>
+          <th class="py-2 px-2 text-emerald-300">CHG OI</th>
+          <th class="py-2 px-2 text-emerald-300">PUT OI</th>
+        </tr>`;
+    }
 
     const ocCtx = document.getElementById('ocOiChartCanvas').getContext('2d');
     if (ocOiChartInst) ocOiChartInst.destroy();
     ocOiChartInst = new Chart(ocCtx, {
-      type: 'bar',
+      type: isBsm ? 'line' : 'bar',
       data: {
         labels: oc.strikes.map(x => String(x.strike)),
-        datasets: [
-          { label: 'Call OI (Resistance)', data: oc.strikes.map(x => x.ceOi), backgroundColor: 'rgba(244,63,94,0.75)', borderRadius: 3 },
-          { label: 'Put OI (Support)', data: oc.strikes.map(x => x.peOi), backgroundColor: 'rgba(16,185,129,0.75)', borderRadius: 3 }
-        ]
+        datasets: isBsm
+          ? [
+              { label: 'BSM Call Premium (₹)', data: oc.strikes.map(x => x.ceLtp), borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.15)', tension: 0.35, fill: true },
+              { label: 'BSM Put Premium (₹)', data: oc.strikes.map(x => x.peLtp), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', tension: 0.35, fill: true }
+            ]
+          : [
+              { label: 'Call OI (Resistance)', data: oc.strikes.map(x => x.ceOi), backgroundColor: 'rgba(244,63,94,0.75)', borderRadius: 3 },
+              { label: 'Put OI (Support)', data: oc.strikes.map(x => x.peOi), backgroundColor: 'rgba(16,185,129,0.75)', borderRadius: 3 }
+            ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -2807,6 +2879,18 @@
 
     document.getElementById('ocTableBody').innerHTML = oc.strikes.map(r => {
       const isAtm = Math.abs(r.strike - oc.spot) <= (oc.strikes[1] ? Math.abs(oc.strikes[1].strike - oc.strikes[0].strike) * 0.55 : 5);
+      if (isBsm) {
+        return `
+          <tr class="${isAtm ? 'bg-amber-500/10 font-bold' : 'hover:bg-slate-800/40'}">
+            <td class="py-1.5 px-2 text-rose-300">${r.ceDelta != null ? r.ceDelta.toFixed(2) : '--'}</td>
+            <td class="py-1.5 px-2 text-slate-400">${r.ceIv != null ? r.ceIv + '%' : '--'}</td>
+            <td class="py-1.5 px-2 text-slate-100 font-semibold">${r.ceLtp}</td>
+            <td class="py-1.5 px-3 bg-slate-900/90 text-amber-300 font-extrabold">${r.strike} ${isAtm ? '★' : ''}</td>
+            <td class="py-1.5 px-2 text-slate-100 font-semibold">${r.peLtp}</td>
+            <td class="py-1.5 px-2 text-slate-400">${r.peIv != null ? r.peIv + '%' : '--'}</td>
+            <td class="py-1.5 px-2 text-emerald-300">${r.peDelta != null ? r.peDelta.toFixed(2) : '--'}</td>
+          </tr>`;
+      }
       return `
         <tr class="${isAtm ? 'bg-amber-500/10 font-bold' : 'hover:bg-slate-800/40'}">
           <td class="py-1.5 px-2 text-rose-300">${fmtVol(r.ceOi)}</td>
@@ -2828,7 +2912,7 @@
     if (!s) return;
     state.modalSymbol = symbol;
     document.getElementById('modalTitle').textContent = `${s.symbol} • ${fmtInr(s.ltp)}`;
-    document.getElementById('modalSub').textContent = `${s.name} | ${s.sector} | 18 Dec 2026 Verified NSE Quote`;
+    document.getElementById('modalSub').textContent = `${s.name} | ${s.sector} | ${s.isLiveQuote ? "Live Yahoo NSE Quote" : "Snapshot as of 18 Dec 2026 EOD"}`;
     const badge = document.getElementById('modalBadge');
     badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${s.aboveVwap ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
     badge.textContent = s.aboveVwap ? `AI ${s.aiScore}/100 • ABOVE VWAP` : `AI ${s.aiScore}/100 • BELOW VWAP`;
@@ -2888,7 +2972,7 @@
     if (state.simRunning) {
       lbl.textContent = 'Live Tick Sim: ON';
       dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot inline-block';
-      txt.textContent = 'Simulating Next-Session Ticks (Click "Exact NSE" to reset)';
+      txt.textContent = 'Simulated Tick Mode Active (Click "Reset Data" to stop)';
       state.simTimer = setInterval(() => {
         state.stocks = state.stocks.map(s => {
           const delta = (Math.random() - 0.48) * (s.ltp * 0.0014);
@@ -2912,7 +2996,7 @@
       state.simTimer = null;
       lbl.textContent = 'Live Tick Sim: OFF';
       dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
-      txt.textContent = 'Verified NSE Close: 18 Dec 2026 (15:39 IST)';
+      txt.textContent = 'Snapshot as of 18 Dec 2026 EOD';
     }
   }
 
@@ -2926,7 +3010,7 @@
       prov === 'zerodha' ? `KITE_API_KEY=${key}\nKITE_ACCESS_TOKEN=${tok}` :
       prov === 'angelone' ? `ANGEL_API_KEY=${key}\nANGEL_CLIENT_CODE=YOUR_CLIENT_CODE\nANGEL_JWT_TOKEN=${tok}\nANGEL_FEED_TOKEN=YOUR_FEED_TOKEN` :
       prov === 'upstox' ? `UPSTOX_ACCESS_TOKEN=${tok}` :
-      `# Using verified 18 Dec 2026 NSE snapshot fallback`;
+      `# Using 18 Dec 2026 EOD snapshot fallback`;
     const text = [
       `PORT=8080`,
       `BROKER_PROVIDER=${prov}`,
@@ -3297,7 +3381,7 @@
           candle: chgPct >= 0.5 ? 'Bullish Live Momentum' : chgPct <= -0.5 ? 'Bearish Live Selling' : 'Neutral Intraday',
           catalyst: `Real-time NSE Yahoo v8 feed (${chgPct >= 0 ? '+' : ''}${chgPct}% today).`,
           catalystScore: isBearish ? 40 : 85,
-          isBeatenDown: chgPct <= -1.5,
+          isBeatenDown: chgPct <= -1.5, isLiveQuote: true,
           fundamentalNote: old.fundamentalNote || 'Live NSE tracked equity.'
         });
       });
@@ -3305,8 +3389,10 @@
       const istNow = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       const liveCnt = (meta && meta.liveCount) || items.length;
       const totalCnt = (meta && meta.masterCount) || 3217;
-      document.getElementById('feedStatusText').textContent = `LIVE NSE: ${liveCnt} Active (${totalCnt} Total) • ${istNow} IST`;
+      document.getElementById('feedStatusText').textContent = `Yahoo NSE Feed (~15s): ${liveCnt} Live (${totalCnt} Universe) • ${istNow} IST`;
       document.getElementById('feedStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot inline-block';
+      const modeBadge = document.getElementById('kpiDataModeBadge');
+      if (modeBadge) { modeBadge.className = 'text-emerald-400'; modeBadge.textContent = 'Yahoo NSE (~15s)'; }
       renderAll();
     };
 

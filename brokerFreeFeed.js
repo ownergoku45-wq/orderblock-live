@@ -131,6 +131,17 @@ async function fetchLiveChartCandles(rawSymbol, tf = '5m') {
         });
       }
 
+      // Clean trailing 0-vol flat stub bar from Yahoo v8 by merging its live close into previous bar
+      if (rawCandles.length >= 2) {
+        const last = rawCandles[rawCandles.length - 1];
+        if (last.v === 0 && last.o === last.h && last.h === last.l && last.l === last.c) {
+          const prev = rawCandles[rawCandles.length - 2];
+          prev.c = last.c;
+          prev.h = Math.max(prev.h, last.c);
+          prev.l = Math.min(prev.l, last.c);
+          rawCandles.pop();
+        }
+      }
       // Keep the most recent clean window (60 bars for 5m, 48 for 15m, 60 for 1D)
       const maxBars = normTf === '5m' ? 60 : normTf === '15m' ? 48 : 60;
       const candles = rawCandles.slice(-maxBars).map((bar, idx) => ({ idx, ...bar }));

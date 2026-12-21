@@ -1,5 +1,5 @@
 /**
- * server/index.js — OrderBlock AI Pro v6.5 PRO (Flat-Root & Subfolder Compatible)
+ * server/index.js — OrderBlock AI Pro v7.0 PRO (Flat-Root & Subfolder Compatible)
  * All-NSE 3,200+ Stocks Live Server with:
  *  - REAL Live NSE Quotes & Real 5m/15m/1D OHLCV Candles via Yahoo v8 Chart API (/api/candles/:symbol)
  *  - Zero-Sleep Keep-Alive (/api/ping)
@@ -61,14 +61,14 @@ const feedManager = new MultiBrokerFeedManager({
 
 // ==================== ZERO-SLEEP & HEALTH ====================
 app.get('/api/ping', (_req, res) => {
-  res.json({ ok: true, ts: Date.now(), version: '6.5.0', liveCount: feedStatus.liveCount || 0 });
+  res.json({ ok: true, ts: Date.now(), version: '7.0.0', liveCount: feedStatus.liveCount || 0 });
 });
 
 app.get('/api/health', (_req, res) => {
   const screener = engine.getScreener({ limit: 1 });
   res.json({
     status: 'ok',
-    version: '6.5.0',
+    version: '7.0.0',
     provider: feedStatus.provider,
     connected: feedStatus.connected,
     subscribedCount: feedStatus.subscribedCount,
@@ -253,7 +253,7 @@ setInterval(() => {
 }, BROADCAST_MS);
 
 async function bootstrap() {
-  console.log('OrderBlock AI Pro v6.5 PRO — All-NSE 3,200+ Live Server starting...');
+  console.log('OrderBlock AI Pro v7.0 PRO — All-NSE 3,200+ Live Server starting...');
   masterMeta = await syncAllNseMaster(PROVIDER, INCLUDE_SME);
   engine.loadInstruments(masterMeta.instruments);
   filingsService.upsertFundamentals(masterMeta.instruments);
@@ -270,7 +270,7 @@ async function bootstrap() {
   filingsService.startPolling(60000);
 
   server.listen(PORT, () => {
-    console.log(`[Server] v6.5 PRO on port ${PORT} (${masterMeta.totalCount} NSE symbols tracked)`);
+    console.log(`[Server] v7.0 PRO on port ${PORT} (${masterMeta.totalCount} NSE symbols tracked)`);
   });
 }
 
